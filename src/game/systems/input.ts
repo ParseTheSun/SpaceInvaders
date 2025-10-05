@@ -14,7 +14,7 @@ const up = (c: string) => {
 export const attachInputListeners = () => {
 	window.addEventListener('keydown', (e) => {
 		down(e.code)
-		if (['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault()
+		if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault()
 	})
 	window.addEventListener('keyup', (e) => {
 		up(e.code)

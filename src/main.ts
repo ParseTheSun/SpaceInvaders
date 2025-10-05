@@ -1,11 +1,10 @@
 import './style.css'
-import { createWorld, addEntity } from './ecs/world'
+import { createWorld } from './ecs/world'
 import type { System } from './ecs/types'
-import { Position, Velocity, Rect } from './ecs/components'
 import { InputSystem, attachInputListeners } from './game/systems/input'
 import { PlayerControlSystem, PhysicsSystem } from './game/systems/movement'
 import { makeRenderSystem } from './game/systems/render'
-import { Player } from './game/components'
+import { InitialSpawn } from './game/systems/spawn'
 
 const canvas = document.getElementById('game') as HTMLCanvasElement
 const ctx = canvas.getContext('2d')!
@@ -13,12 +12,7 @@ attachInputListeners()
 
 let world = createWorld(canvas.width, canvas.height)
 
-world = addEntity(world, {
-	...Player(),
-	...Position(world.size.w / 2 - 18, world.size.h - 56),
-	...Velocity(0, 0),
-	...Rect(36, 12),
-})
+world = InitialSpawn(world)
 
 const systems: System[] = [InputSystem, PlayerControlSystem, PhysicsSystem, makeRenderSystem(ctx)]
 

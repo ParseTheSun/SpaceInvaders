@@ -1,3 +1,4 @@
+import { ENEMY_COLS, ENEMY_ROWS } from '../game/config'
 import type { Entity, World } from './types'
 import { merge, assoc } from './utils'
 
@@ -6,7 +7,17 @@ export const createWorld = (w: number, h: number): World => ({
 	size: { w, h },
 	nextId: 1,
 	entities: [],
-	resources: { input: { pressed: new Set(), justPressed: new Set() }, score: 0, gameOver: false },
+	resources: {
+		input: { pressed: new Set(), justPressed: new Set() },
+		score: 0,
+		gameOver: false,
+		level: 0,
+		enemies: {
+			columns: ENEMY_COLS,
+			rows: ENEMY_ROWS,
+			count: 0,
+		},
+	},
 })
 
 export const addEntity = (world: World, comps: Record<string, unknown>): World =>

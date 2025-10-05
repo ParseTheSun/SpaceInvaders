@@ -1,33 +1,36 @@
-import type { World } from '../../ecs/types'
+import type { Entity, World } from '../../ecs/types'
+import { merge } from '../../ecs/utils'
 import { updateWhere } from '../../ecs/world'
-import { PLAYER_SPEED } from '../config'
+import { CEILING_Y, FLOOR_Y, PLAYER_SPEED_X } from '../config'
 
 export const PlayerControlSystem = (w: World): World => {
 	const inp = w.resources.input
-	const vx = (inp.pressed.has('ArrowLeft') ? -PLAYER_SPEED : 0) + (inp.pressed.has('ArrowRight') ? PLAYER_SPEED : 0)
+	const vx = (inp.pressed.has('ArrowLeft') ? -PLAYER_SPEED_X : 0) + (inp.pressed.has('ArrowRight') ? PLAYER_SPEED_X : 0)
 
 	return updateWhere(
-		(e) => (e as any).player && (e as any).velocity,
-		(e) => ({ ...e, velocity: { ...(e as any).velocity, vx } }),
+		(e: Entity) => e.player && e.velocity,
+		(e: Entity) => merge(e, { velocity: merge(e.velocity, { vx }) }),
 		w
 	)
 }
 
 export const PhysicsSystem = (w: World): World => {
 	const dt = w.time.dt
-	return {
-		...w,
-		entities: w.entities.map((e) => {
-			if ((e as any).position && (e as any).velocity) {
-				let x = (e as any).position.x + (e as any).velocity.vx * dt
-				let y = (e as any).position.y + (e as any).velocity.vy * dt
-				if ((e as any).rect && (e as any).player) {
-					const maxX = w.size.w - (e as any).rect.w
+	return merge(w, {
+		entities: w.entities.map((e: Entity) => {
+			if (e.position && e.velocity) {
+				let x = e.position.x + e.velocity.vx * dt
+				let y = e.position.y + e.velocity.vy * dt
+				if (e.rect) {
+					const maxX = w.size.w - e.rect.w
+					const maxY = w.size.h - FLOOR_Y - e.rect.h
+					const minY = CEILING_Y
 					x = Math.max(0, Math.min(maxX, x))
+					y = Math.max(minY, Math.min(maxY, y))
 				}
-				return { ...e, position: { x, y } }
+				return merge(e, { position: { x, y } })
 			}
 			return e
 		}),
-	}
+	})
 }

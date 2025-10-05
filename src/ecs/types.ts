@@ -1,4 +1,5 @@
-export type Entity = { id: number } & Record<string, unknown>
+export type Component = Record<string, any>
+export type Entity = { id: number } & Component
 
 export type World = {
 	time: { now: number; dt: number }
@@ -9,6 +10,12 @@ export type World = {
 		input: { pressed: Set<string>; justPressed: Set<string> }
 		score: number
 		gameOver: boolean
+		level: number
+		enemies: {
+			count: number
+			columns: number
+			rows: number
+		}
 	}
 }
 
