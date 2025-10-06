@@ -1,18 +1,5 @@
 import type { Entity, World } from '../../ecs/types'
 import { merge } from '../../ecs/utils'
-import { updateWhere } from '../../ecs/world'
-import { CEILING_Y, FLOOR_Y, PLAYER_SPEED_X } from '../config'
-
-export const PlayerControlSystem = (w: World): World => {
-	const inp = w.resources.input
-	const vx = (inp.pressed.has('ArrowLeft') ? -PLAYER_SPEED_X : 0) + (inp.pressed.has('ArrowRight') ? PLAYER_SPEED_X : 0)
-
-	return updateWhere(
-		(e: Entity) => e.player && e.velocity,
-		(e: Entity) => merge(e, { velocity: merge(e.velocity, { vx }) }),
-		w
-	)
-}
 
 export const PhysicsSystem = (w: World): World => {
 	const dt = w.time.dt
@@ -23,8 +10,8 @@ export const PhysicsSystem = (w: World): World => {
 				let y = e.position.y + e.velocity.vy * dt
 				if (e.rect) {
 					const maxX = w.size.w - e.rect.w
-					const maxY = w.size.h - FLOOR_Y - e.rect.h
-					const minY = CEILING_Y
+					const maxY = w.resources.map.floor - e.rect.h
+					const minY = w.resources.map.ceil
 					x = Math.max(0, Math.min(maxX, x))
 					y = Math.max(minY, Math.min(maxY, y))
 				}

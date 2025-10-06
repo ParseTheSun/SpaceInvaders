@@ -3,44 +3,56 @@ import type { World } from '../../ecs/types'
 import { pipe } from '../../ecs/utils'
 import { addEntity } from '../../ecs/world'
 import { Enemy, Player } from '../components'
-import {
-	ENEMY_GRID_MARGIN_X,
-	ENEMY_GRID_MARGIN_Y,
-	ENEMY_Y_GAP,
-	FLOOR_Y,
-	PLAYER_OFFSET_X,
-	SHIP_H,
-	SHIP_W,
-} from '../config'
 
 type GridPositions = { startX: number; stepX: number; startY: number; stepY: number }
 
 // PLAYER
-export const SpawnPlayer = (w: World): World =>
-	addEntity(w, {
+export const SpawnPlayer = (w: World): World => {
+	const { x, y } = w.resources.player.startPosition
+	const { w: width, h: height } = w.resources.objects.ship
+	return addEntity(w, {
 		...Player(),
-		...Position(w.size.w / 2 - PLAYER_OFFSET_X, w.size.h - FLOOR_Y),
+		...Position(x, y),
 		...Velocity(0, 0),
-		...Rect(SHIP_W, SHIP_H),
+		...Rect(width, height),
 	})
-
+}
 // ENEMIES
-const calculateGrid = (width: number, cols: number): GridPositions => {
+const calculateEnemyGrid = (gridParams: {
+	width: number
+	columns: number
+	gridMarginX: number
+	gridMarginY: number
+	gridGapY: number
+	shipWidth: number
+	shipHeight: number
+}): GridPositions => {
+	const { width, columns, gridGapY, gridMarginX, gridMarginY, shipHeight, shipWidth } = gridParams
 	// X
-	const availableSpaceX = width - 2 * ENEMY_GRID_MARGIN_X - cols * SHIP_W
-	const stepX = cols === 1 ? 0 : Math.max(0, availableSpaceX / (cols - 1) + SHIP_W)
-	const startX = cols === 1 ? Math.round((width - SHIP_W) / 2) : ENEMY_GRID_MARGIN_X
+	const availableSpaceX = width - 2 * gridMarginX - columns * shipWidth
+	const stepX = columns === 1 ? 0 : Math.max(0, availableSpaceX / (columns - 1) + shipWidth)
+	const startX = columns === 1 ? Math.round((width - shipWidth) / 2) : gridMarginX
 
 	// Y
-	const startY = ENEMY_GRID_MARGIN_Y
-	const stepY = SHIP_H + ENEMY_Y_GAP
+	const startY = gridMarginY
+	const stepY = shipHeight + gridGapY
 
 	return { startX, startY, stepX, stepY }
 }
 
 export const SpawnEnemies = (w: World): World => {
-	const { rows, columns } = w.resources.enemies
-	const { startX, startY, stepX, stepY } = calculateGrid(w.size.w, columns)
+	const { rows, columns, speedY } = w.resources.enemies
+	const { w: shipWidth, h: shipHeight } = w.resources.objects.ship
+	const { gridMarginX, gridMarginY, gridGapY } = w.resources.enemies.grid
+	const { startX, startY, stepX, stepY } = calculateEnemyGrid({
+		width: w.size.w,
+		columns,
+		shipHeight,
+		shipWidth,
+		gridMarginX,
+		gridMarginY,
+		gridGapY,
+	})
 
 	let enemyArray = []
 	let currentPosX = startX
@@ -49,9 +61,9 @@ export const SpawnEnemies = (w: World): World => {
 	for (let i = 0; i < rows * columns; i++) {
 		enemyArray.push({
 			...Enemy(),
-			...Velocity(0, 50),
+			...Velocity(0, speedY),
 			...Position(currentPosX, currentPosY),
-			...Rect(SHIP_W, SHIP_H),
+			...Rect(shipWidth, shipHeight),
 		})
 
 		const endOfRow = (i + 1) % columns === 0
@@ -63,4 +75,4 @@ export const SpawnEnemies = (w: World): World => {
 }
 
 // INITIAL SPAWN
-export const InitialSpawn: (w: World) => World = pipe(SpawnPlayer, SpawnEnemies)
+export const initialSpawn: (w: World) => World = pipe(SpawnPlayer, SpawnEnemies)

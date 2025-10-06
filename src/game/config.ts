@@ -6,6 +6,10 @@ export const FLOOR_Y = 15
 export const SHIP_H = 12
 export const SHIP_W = 36
 
+//BULLETS
+export const BULLET_H = 8
+export const BULLET_W = 4
+
 //PLAYER
 export const PLAYER_SPEED_X = 250
 export const PLAYER_OFFSET_X = SHIP_W / 2
@@ -17,3 +21,4 @@ export const ENEMY_X_GAP = 10
 export const ENEMY_Y_GAP = 10
 export const ENEMY_GRID_MARGIN_X = 25
 export const ENEMY_GRID_MARGIN_Y = CEILING_Y + 5
+export const ENEMY_SPEED = 10
