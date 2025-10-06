@@ -26,12 +26,11 @@ export const GameStateSystem = (w: World): World => {
 			w.size.h,
 			merge(w.resources, {
 				level: w.resources.level + 1,
-				enemies: {
-					...w.resources.enemies,
+				enemies: merge(w.resources.enemies, {
 					columns: newCols,
 					rows: newRows,
 					count: newRows * newCols,
-				},
+				}),
 			})
 		)
 	}

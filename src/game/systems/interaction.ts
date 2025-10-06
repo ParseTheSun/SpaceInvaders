@@ -5,7 +5,7 @@ import { EntityType } from '../components'
 import { checkCollision } from './utils/collision'
 
 export const EntityInteractionSystem = (w: World) => {
-	let interactionFunctions: Array<(w: World) => World> = []
+	const interactionFunctions: Array<(w: World) => World> = []
 	const idsToRemove = new Set<number>()
 	const hitEnemyIds = new Set<number>()
 	const entities = w.entities
@@ -36,5 +36,5 @@ export const EntityInteractionSystem = (w: World) => {
 			})
 		)
 
-	return pipe<World>(...interactionFunctions)(w)
+	return pipe(...interactionFunctions)(w)
 }
