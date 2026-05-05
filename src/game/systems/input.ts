@@ -4,6 +4,7 @@ import { merge } from '../../ecs/utils'
 const liveInput = { pressed: new Set<string>(), justPressed: new Set<string>() }
 
 const down = (c: string) => {
+	if (liveInput.pressed.has(c)) return
 	liveInput.pressed.add(c)
 	liveInput.justPressed.add(c)
 }
